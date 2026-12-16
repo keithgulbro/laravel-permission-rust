@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6 - 2026-12-16
+
+- Keep bulk role and permission assignment transactions off the caller's stack on Laravel Rust 0.4. Thanks to Mohamed Elkmeshi (@MElkmeshi).
+- Test Laravel Rust 0.4 explicitly alongside 0.3 and the latest release.
+
 ## 0.1.5
 
 - Support Laravel Rust 0.3's concrete transaction and safe SQL types. Thanks to Mohamed Elkmeshi (@MElkmeshi) for the migration.
