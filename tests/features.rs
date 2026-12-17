@@ -221,6 +221,48 @@ async fn unknown_roles_deny_and_direct_checks_do_not_include_inherited_grants()
     Ok(())
 }
 
+#[laravel::test(app = application)]
+async fn bulk_assignment_futures_stay_small_for_nested_handlers() -> laravel::Result<()> {
+    let registrar = laravel::resolve::<PermissionRegistrar>().await?;
+    let role = registrar.create_role("writer", "web", None).await?;
+    let permission = registrar.create_permission("edit", "web").await?;
+    let roles = registrar.role(&role).await?;
+    let permissions = registrar.permission(&permission).await?;
+    let subjects = [Subject::new("account", 17, "web").for_team(3)];
+    for (operation, size) in [
+        (
+            "role assign",
+            std::mem::size_of_val(&roles.assign_to_models(&subjects)),
+        ),
+        (
+            "role remove",
+            std::mem::size_of_val(&roles.remove_from_models(&subjects)),
+        ),
+        (
+            "role sync",
+            std::mem::size_of_val(&roles.sync_models(&subjects, Some("3"))),
+        ),
+        (
+            "permission assign",
+            std::mem::size_of_val(&permissions.assign_to_models(&subjects)),
+        ),
+        (
+            "permission remove",
+            std::mem::size_of_val(&permissions.remove_from_models(&subjects)),
+        ),
+        (
+            "permission sync",
+            std::mem::size_of_val(&permissions.sync_models(&subjects, Some("3"))),
+        ),
+    ] {
+        assert!(
+            size <= 4096,
+            "{operation} future is {size} bytes, exceeding 4096"
+        );
+    }
+    Ok(())
+}
+
 // PHP: Traits/HasAssignedModelsTest.php, repeated for direct permissions.
 #[laravel::test(app = application)]
 async fn bulk_permission_sync_is_atomic_and_scoped_to_one_team_and_permission()
