@@ -14,7 +14,7 @@ pub fn service_provider<U: Model + Authenticatable, R: RoleModel>() -> impl Serv
 where
     U::Id: ToString,
 {
-    Package::new("permission")
+    Package::<PermissionConfig>::new("permission")
         .config(|config, env| {
             config.set(PermissionConfig::from_env(env));
             if let Some(php_cache) = PhpPermissionCache::from_env(env) {
