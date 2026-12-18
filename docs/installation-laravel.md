@@ -5,14 +5,16 @@ weight: 2
 
 # Install and connect the application
 
-Install version 0.1.5 from crates.io.
+Install version 0.1.7 from crates.io.
 Rust 1.99+ is required by the framework.
 
 ```toml
 [dependencies]
-spatie-laravel-permission = "0.1.5"
+spatie-laravel-permission = "0.1.7"
 laravel = { package = "laravel-rust", version = ">=0.3.0, <1.0", default-features = false, features = ["database-sqlite"] }
 ```
+
+Package Tools `>=0.1.10, <1.0` uses `PermissionConfig` as this package's provider identity, so nested package providers remain distinct. `service_provider::<User, Role>()` still returns `impl ServiceProvider`.
 
 The package enables only Laravel's backend-neutral `database` feature. Select
 `database-sqlite`, `database-mysql` or `database-postgres` on your application's Laravel
